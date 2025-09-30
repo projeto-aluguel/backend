@@ -1,4 +1,7 @@
 
+using ProjetoAluguel.Infrastructure.Extensions;
+using ProjetoAluguel.Application.Extensions;
+
 namespace ProjetoAluguel.Controllers
 {
     public class Program
@@ -8,6 +11,12 @@ namespace ProjetoAluguel.Controllers
             var builder = WebApplication.CreateBuilder(args);
 
             // Add services to the container.
+
+            // Registrar serviços de Infrastructure (DbContext, Repositories, etc)
+            builder.Services.AddInfrastructureServices(builder.Configuration);
+
+            // Registrar serviços de Application (Handlers, Validators, etc)
+            builder.Services.AddApplicationServices(builder.Configuration);
 
             builder.Services.AddControllers();
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle

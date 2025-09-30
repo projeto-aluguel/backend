@@ -36,6 +36,9 @@ namespace ProjetoAluguel.Infrastructure.Extensions
                 }
             });
 
+            // Registrar serviços de cache
+            services.AddMemoryCache();
+
             // Registrar Repositórios
             services.AddScoped<IUserRepository, UserRepository>();
             services.AddScoped<IPropertyRepository, PropertyRepository>();

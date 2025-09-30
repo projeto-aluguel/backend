@@ -15,7 +15,6 @@ namespace ProjetoAluguel.Infrastructure.Data
         public DbSet<Property> Properties { get; set; }
         public DbSet<Contract> Contracts { get; set; }
         public DbSet<Payment> Payments { get; set; }
-        public DbSet<Address> Addresses { get; set; }
         public DbSet<Contact> Contacts { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -67,7 +66,12 @@ namespace ProjetoAluguel.Infrastructure.Data
                     .HasConversion(
                         v => string.Join(',', v),
                         v => v.Split(',', StringSplitOptions.RemoveEmptyEntries).ToList()
-                    );
+                    )
+                    .Metadata.SetValueComparer(new Microsoft.EntityFrameworkCore.ChangeTracking.ValueComparer<List<string>>(
+                        (c1, c2) => c1.SequenceEqual(c2),
+                        c => c.Aggregate(0, (a, v) => HashCode.Combine(a, v.GetHashCode())),
+                        c => c.ToList()
+                    ));
             });
 
             // Configuração da entidade Contract
@@ -125,28 +129,12 @@ namespace ProjetoAluguel.Infrastructure.Data
                     .OnDelete(DeleteBehavior.Restrict);
             });
 
-            // Configuração da entidade Address (Value Object como entidade separada)
-            modelBuilder.Entity<Address>(entity =>
-            {
-                entity.HasKey(e => e.Id);
-                entity.Property(e => e.Street).IsRequired().HasMaxLength(200);
-                entity.Property(e => e.Number).IsRequired();
-                entity.Property(e => e.District).IsRequired().HasMaxLength(100);
-                entity.Property(e => e.City).IsRequired().HasMaxLength(100);
-                entity.Property(e => e.State).IsRequired().HasMaxLength(2);
-                entity.Property(e => e.ZipCode).IsRequired().HasMaxLength(10);
-                entity.Property(e => e.Complement).HasMaxLength(200);
-                entity.Property(e => e.CreatedAt).IsRequired();
-                entity.Property(e => e.UpdatedAt).IsRequired();
-            });
-
             // Configuração da entidade Contact
             modelBuilder.Entity<Contact>(entity =>
             {
                 entity.HasKey(e => e.Id);
                 entity.Property(e => e.ContactType).IsRequired();
                 entity.Property(e => e.ContactValue).IsRequired().HasMaxLength(100);
-                entity.Property(e => e.UserId).IsRequired();
                 entity.Property(e => e.CreatedAt).IsRequired();
                 entity.Property(e => e.UpdatedAt).IsRequired();
 
@@ -155,6 +143,8 @@ namespace ProjetoAluguel.Infrastructure.Data
                     .WithMany()
                     .HasForeignKey(e => e.UserId)
                     .OnDelete(DeleteBehavior.Cascade);
+                
+                entity.Property(e => e.UserId).IsRequired();
             });
         }
     }
