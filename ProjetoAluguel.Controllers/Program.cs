@@ -1,6 +1,7 @@
 
 using ProjetoAluguel.Infrastructure.Extensions;
 using ProjetoAluguel.Application.Extensions;
+using ProjetoAluguel.Infrastructure.Middleware;
 
 namespace ProjetoAluguel.Controllers
 {
@@ -25,6 +26,9 @@ namespace ProjetoAluguel.Controllers
 
             var app = builder.Build();
 
+            // Middleware de tratamento global de exceções (deve ser o primeiro)
+            app.UseMiddleware<ExceptionHandlingMiddleware>();
+
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
             {
@@ -35,7 +39,6 @@ namespace ProjetoAluguel.Controllers
             app.UseHttpsRedirection();
 
             app.UseAuthorization();
-
 
             app.MapControllers();
 

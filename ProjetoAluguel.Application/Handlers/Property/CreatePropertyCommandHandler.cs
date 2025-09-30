@@ -1,8 +1,9 @@
+using ProjetoAluguel.Application.Commands.Property;
 using ProjetoAluguel.Application.Common;
 using ProjetoAluguel.Application.Interfaces;
 using ProjetoAluguel.Domain.Entities;
 
-namespace ProjetoAluguel.Application.Commands.Property
+namespace ProjetoAluguel.Application.Handlers.Property
 {
     public class CreatePropertyCommandHandler : ICommandHandler<CreatePropertyCommand, Guid>
     {

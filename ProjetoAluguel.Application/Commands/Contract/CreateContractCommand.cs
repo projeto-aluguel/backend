@@ -1,8 +1,8 @@
-using MediatR;
+using ProjetoAluguel.Application.Common;
 
 namespace ProjetoAluguel.Application.Commands.Contract
 {
-    public class CreateContractCommand : IRequest<Guid>
+    public class CreateContractCommand : ICommand<Guid>
     {
         public Guid PropertyId { get; set; }
         public Guid TenantId { get; set; }
@@ -10,5 +10,11 @@ namespace ProjetoAluguel.Application.Commands.Contract
         public int ContractTime { get; set; } // em meses
         public decimal MonthlyRent { get; set; }
         public decimal DepositAmount { get; set; }
+        public bool IsActive { get; set; } = false;
+        public int Version { get; set; }
+        public DateTime CreatedAt { get; set; }
+        public DateTime UpdatedAt { get; set; }
+
+        public CreateContractCommand() { }
     }
 }

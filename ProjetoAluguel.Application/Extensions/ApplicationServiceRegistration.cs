@@ -1,6 +1,8 @@
 using FluentValidation;
+using MediatR;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using ProjetoAluguel.Application.Behaviors;
 using System.Reflection;
 
 namespace ProjetoAluguel.Application.Extensions
@@ -13,6 +15,13 @@ namespace ProjetoAluguel.Application.Extensions
             services.AddMediatR(cfg =>
             {
                 cfg.RegisterServicesFromAssembly(Assembly.GetExecutingAssembly());
+                
+                // Registrar Pipeline Behaviors (ordem importa!)
+                // 1. Logging (executa primeiro, para logar tudo)
+                cfg.AddBehavior(typeof(IPipelineBehavior<,>), typeof(LoggingBehavior<,>));
+                
+                // 2. Validation (valida antes de executar o handler)
+                cfg.AddBehavior(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
             });
 
             // Registrar FluentValidation

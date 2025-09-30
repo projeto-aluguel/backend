@@ -30,6 +30,13 @@ namespace ProjetoAluguel.Infrastructure.Persistence.Repositories
                 .ToListAsync();
         }
 
+        public async Task<List<User>> GetAllAsync()
+        {
+            return await _context.Users
+                .Include(u => u.Contacts)
+                .ToListAsync();
+        }
+
         public async Task<User> CreateAsync(User user)
         {
             _context.Users.Add(user);

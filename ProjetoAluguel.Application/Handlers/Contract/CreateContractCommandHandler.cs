@@ -1,21 +1,28 @@
 using MediatR;
+using ProjetoAluguel.Application.Commands.Contract;
 using ProjetoAluguel.Application.Interfaces;
-using ProjetoAluguel.Domain.Entities;
 
-namespace ProjetoAluguel.Application.Commands.Contract
+namespace ProjetoAluguel.Application.Handlers.Contract
 {
     public class CreateContractCommandHandler : IRequestHandler<CreateContractCommand, Guid>
     {
         private readonly IContractRepository _contractRepository;
+        private readonly IUserRepository _userRepository;
+        private readonly IPropertyRepository _propertyRepository;
 
-        public CreateContractCommandHandler(IContractRepository contractRepository)
+        public CreateContractCommandHandler(
+            IContractRepository contractRepository, 
+            IUserRepository userRepository, 
+            IPropertyRepository propertyRepository)
         {
             _contractRepository = contractRepository;
+            _userRepository = userRepository;
+            _propertyRepository = propertyRepository;
         }
 
         public async Task<Guid> Handle(CreateContractCommand request, CancellationToken cancellationToken)
         {
-            var contract = new ProjetoAluguel.Domain.Entities.Contract
+            var contract = new Domain.Entities.Contract
             {
                 Id = Guid.NewGuid(),
                 PropertyId = request.PropertyId,
@@ -29,6 +36,24 @@ namespace ProjetoAluguel.Application.Commands.Contract
                 CreatedAt = DateTime.UtcNow,
                 UpdatedAt = DateTime.UtcNow
             };
+
+            try
+            {
+                _userRepository.GetByIdAsync(contract.Id).Wait();
+            }
+            catch (Exception ex) 
+            {
+                throw new Exception("User not found!", ex);
+            }
+
+            try
+            {
+                _propertyRepository.GetByIdAsync(request.PropertyId).Wait();
+            }
+            catch (Exception ex) 
+            {
+                throw new Exception("Property not found!", ex);
+            }
 
             var createdContract = await _contractRepository.CreateAsync(contract);
             return createdContract.Id;

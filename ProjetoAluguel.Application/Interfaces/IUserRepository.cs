@@ -11,5 +11,6 @@ namespace ProjetoAluguel.Application.Interfaces
         Task<User> UpdateAsync(User user);
         Task<bool> DeleteAsync(Guid id);
         Task<User> GetUserByDocumentAsync(string document);
+        Task<List<User>> GetAllAsync();
     }
 }
