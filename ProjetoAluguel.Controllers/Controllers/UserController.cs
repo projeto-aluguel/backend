@@ -1,5 +1,6 @@
 ﻿using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using ProjetoAluguel.Application.Commands.User;
 using ProjetoAluguel.Application.Queries.User;
 using ProjetoAluguel.Controllers.Controllers.Base;
 using ProjetoAluguel.Domain.Enums;
@@ -51,6 +52,14 @@ namespace ProjetoAluguel.Controllers.Controllers
             var result = await _mediator.Send(query);
 
             return Ok(result);
+        }
+
+        [HttpPost("create")]
+        public async Task<IActionResult> CreateUser([FromBody] CreateUserCommand user)
+        { 
+            var UserId = await _mediator.Send(user);
+
+            return Ok(UserId);
         }
     }
 }

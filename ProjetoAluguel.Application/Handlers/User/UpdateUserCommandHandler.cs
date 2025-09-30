@@ -1,8 +1,8 @@
+using ProjetoAluguel.Application.Commands.User;
 using ProjetoAluguel.Application.Common;
 using ProjetoAluguel.Application.Interfaces;
-using ProjetoAluguel.Domain.Entities;
 
-namespace ProjetoAluguel.Application.Commands.User
+namespace ProjetoAluguel.Application.Handlers.User
 {
     public class UpdateUserCommandHandler : ICommandHandler<UpdateUserCommand, bool>
     {
