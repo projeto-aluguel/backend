@@ -1,7 +1,6 @@
 using ProjetoAluguel.Application.Common;
 using ProjetoAluguel.Application.Interfaces;
 using ProjetoAluguel.Application.Queries.User;
-using ProjetoAluguel.Domain.Entities;
 
 namespace ProjetoAluguel.Application.Handlers.User
 {

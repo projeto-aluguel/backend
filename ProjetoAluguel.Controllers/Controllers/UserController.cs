@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using ProjetoAluguel.Application.Queries.User;
 using ProjetoAluguel.Controllers.Controllers.Base;
+using ProjetoAluguel.Domain.Enums;
 
 namespace ProjetoAluguel.Controllers.Controllers
 {
@@ -41,6 +42,15 @@ namespace ProjetoAluguel.Controllers.Controllers
                 return NotFound();
 
             return Ok(User);
+        }
+
+        [HttpGet("userType/{userType}")]
+        public async Task<IActionResult> GetUserByType(UserTypeEnum userType)
+        {
+            var query = new GetUsersByTypeQuery { UserType = userType };
+            var result = await _mediator.Send(query);
+
+            return Ok(result);
         }
     }
 }
