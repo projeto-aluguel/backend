@@ -1,4 +1,5 @@
 using ProjetoAluguel.Application.Common;
+using ProjetoAluguel.Domain.DTOs;
 using ProjetoAluguel.Domain.Enums;
 
 namespace ProjetoAluguel.Application.Commands.User
@@ -8,5 +9,6 @@ namespace ProjetoAluguel.Application.Commands.User
         public string Name { get; set; }
         public string Document { get; set; }
         public UserTypeEnum UserType { get; set; }
+        public List<ContactDTO>? Contacts { get; set; }
     }
 }

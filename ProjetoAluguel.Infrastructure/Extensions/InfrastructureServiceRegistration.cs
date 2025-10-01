@@ -41,6 +41,7 @@ namespace ProjetoAluguel.Infrastructure.Extensions
 
             // Registrar Repositórios
             services.AddScoped<IUserRepository, UserRepository>();
+            services.AddScoped<IContactRepository, ContactRepository>();
             services.AddScoped<IPropertyRepository, PropertyRepository>();
             services.AddScoped<IContractRepository, ContractRepository>();
             services.AddScoped<IPaymentRepository, PaymentRepository>();

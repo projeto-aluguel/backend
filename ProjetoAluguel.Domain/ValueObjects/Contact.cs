@@ -11,10 +11,6 @@ namespace ProjetoAluguel.Domain.ValueObjects
         public DateTime CreatedAt { get; set; }
         public DateTime UpdatedAt { get; set; }
 
-        public Contact()
-        {
-            CreatedAt = DateTime.Now;
-            UpdatedAt = DateTime.Now;
-        }
+        public Contact() { }
     }
 }

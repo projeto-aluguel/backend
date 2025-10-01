@@ -1,6 +1,7 @@
 using ProjetoAluguel.Application.Common;
 using ProjetoAluguel.Application.Interfaces;
 using ProjetoAluguel.Domain.Entities;
+using ProjetoAluguel.Domain.ValueObjects;
 
 namespace ProjetoAluguel.Application.Commands.User
 {
@@ -15,6 +16,13 @@ namespace ProjetoAluguel.Application.Commands.User
 
         public async Task<Guid> Handle(CreateUserCommand request, CancellationToken cancellationToken)
         {
+            var documentExists = await _userRepository.ExistsByDocumentAsync(
+                request.Document, 
+                cancellationToken);
+
+            if (documentExists)
+                throw new Domain.Exceptions.DuplicateDocumentException(request.Document);
+
             var user = new Domain.Entities.User
             {
                 Id = Guid.NewGuid(),
@@ -25,7 +33,26 @@ namespace ProjetoAluguel.Application.Commands.User
                 UpdatedAt = DateTime.UtcNow
             };
 
-            var createdUser = await _userRepository.CreateAsync(user);
+            if (request.Contacts != null && request.Contacts.Count > 0)
+            {
+                foreach (var c in request.Contacts)
+                {
+                    var contact = new Contact
+                    {
+                        Id = Guid.NewGuid(),
+                        ContactType = c.ContactType,
+                        ContactValue = c.ContactValue,
+                        UserId = user.Id,
+                        CreatedAt = DateTime.UtcNow,
+                        UpdatedAt = DateTime.UtcNow
+                    };
+
+                    user.Contacts.Add(contact);
+                }
+            }
+
+            var createdUser = await _userRepository.CreateAsync(user, cancellationToken);
+            
             return createdUser.Id;
         }
     }
