@@ -138,13 +138,16 @@ namespace ProjetoAluguel.Infrastructure.Data
                 entity.Property(e => e.CreatedAt).IsRequired();
                 entity.Property(e => e.UpdatedAt).IsRequired();
 
-                // Relacionamento com User
+                // Relacionamento com User (IMPORTANTE: apontar para user.Contacts!)
                 entity.HasOne<User>()
-                    .WithMany()
+                    .WithMany(u => u.Contacts)  // ← Aponta para a coleção de navegação!
                     .HasForeignKey(e => e.UserId)
                     .OnDelete(DeleteBehavior.Cascade);
                 
                 entity.Property(e => e.UserId).IsRequired();
+                
+                // Índice para melhor performance
+                entity.HasIndex(e => e.UserId);
             });
         }
     }

@@ -1,7 +1,6 @@
 using Microsoft.EntityFrameworkCore.Storage;
 using ProjetoAluguel.Application.Interfaces;
 using ProjetoAluguel.Infrastructure.Data;
-using ProjetoAluguel.Infrastructure.Extensions;
 using ProjetoAluguel.Infrastructure.Persistence.Repositories;
 
 namespace ProjetoAluguel.Infrastructure.Persistence
@@ -25,9 +24,9 @@ namespace ProjetoAluguel.Infrastructure.Persistence
         public IContractRepository Contracts { get; }
         public IPaymentRepository Payments { get; }
 
-        public async Task<int> SaveChangesAsync()
+        public async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
         {
-            return await _context.SaveChangesAsync();
+            return await _context.SaveChangesAsync(cancellationToken);
         }
 
         public async Task BeginTransactionAsync()

@@ -46,9 +46,37 @@ namespace ProjetoAluguel.Infrastructure.Persistence.Repositories
 
         public async Task<User> UpdateAsync(User user, CancellationToken cancellationToken = default)
         {
-            user.UpdatedAt = DateTime.UtcNow;
-            _context.Users.Update(user);
-            await _context.SaveChangesAsync(cancellationToken);
+            // Quando a entidade vem do GetByIdAsync, ela JÁ está rastreada
+            // Força a detecção de mudanças para garantir
+            _context.ChangeTracker.DetectChanges();
+            
+            // Debug: Log do estado
+            var entry = _context.Entry(user);
+            Console.WriteLine($"[UserRepository] Estado do User: {entry.State}");
+            Console.WriteLine($"[UserRepository] User ID: {user.Id}");
+            Console.WriteLine($"[UserRepository] Nome: {user.Name}");
+            
+            var modifiedProperties = entry.Properties
+                .Where(p => p.IsModified)
+                .Select(p => p.Metadata.Name)
+                .ToList();
+            Console.WriteLine($"[UserRepository] Propriedades modificadas: {string.Join(", ", modifiedProperties)}");
+            
+            // Debug: Log dos Contacts
+            var contactEntries = _context.ChangeTracker.Entries<Domain.ValueObjects.Contact>()
+                .Where(e => e.Entity.UserId == user.Id)
+                .ToList();
+            
+            Console.WriteLine($"[UserRepository] Total de Contacts rastreados: {contactEntries.Count}");
+            foreach (var contactEntry in contactEntries)
+            {
+                Console.WriteLine($"[UserRepository]   Contact ID: {contactEntry.Entity.Id}, Estado: {contactEntry.State}, Value: {contactEntry.Entity.ContactValue}");
+            }
+            
+            // Salva as mudanças
+            var rowsAffected = await _context.SaveChangesAsync(cancellationToken);
+            Console.WriteLine($"[UserRepository] Rows affected: {rowsAffected}");
+            
             return user;
         }
 

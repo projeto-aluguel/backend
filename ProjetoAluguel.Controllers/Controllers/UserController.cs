@@ -61,5 +61,14 @@ namespace ProjetoAluguel.Controllers.Controllers
 
             return Ok(UserId);
         }
+
+        [HttpPut("update")]
+        public async Task<IActionResult> UpdateUser([FromBody] UpdateUserCommand user)
+        {
+            var result = await _mediator.Send(user);
+            if (!result)
+                return NotFound();
+            return NoContent();
+        }
     }
 }

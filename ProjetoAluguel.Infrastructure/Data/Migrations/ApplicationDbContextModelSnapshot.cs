@@ -196,14 +196,9 @@ namespace ProjetoAluguel.Infrastructure.Data.Migrations
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid?>("UserId1")
-                        .HasColumnType("uuid");
-
                     b.HasKey("Id");
 
                     b.HasIndex("UserId");
-
-                    b.HasIndex("UserId1");
 
                     b.ToTable("Contacts");
                 });
@@ -308,14 +303,10 @@ namespace ProjetoAluguel.Infrastructure.Data.Migrations
             modelBuilder.Entity("ProjetoAluguel.Domain.ValueObjects.Contact", b =>
                 {
                     b.HasOne("ProjetoAluguel.Domain.Entities.User", null)
-                        .WithMany()
+                        .WithMany("Contacts")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.HasOne("ProjetoAluguel.Domain.Entities.User", null)
-                        .WithMany("Contacts")
-                        .HasForeignKey("UserId1");
                 });
 
             modelBuilder.Entity("ProjetoAluguel.Domain.Entities.User", b =>

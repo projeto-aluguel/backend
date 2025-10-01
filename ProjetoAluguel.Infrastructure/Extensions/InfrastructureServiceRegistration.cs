@@ -78,15 +78,4 @@ namespace ProjetoAluguel.Infrastructure.Extensions
         Task RemoveAsync(string key);
     }
 
-    public interface IUnitOfWork : IDisposable
-    {
-        IUserRepository Users { get; }
-        IPropertyRepository Properties { get; }
-        IContractRepository Contracts { get; }
-        IPaymentRepository Payments { get; }
-        Task<int> SaveChangesAsync();
-        Task BeginTransactionAsync();
-        Task CommitTransactionAsync();
-        Task RollbackTransactionAsync();
-    }
 }
