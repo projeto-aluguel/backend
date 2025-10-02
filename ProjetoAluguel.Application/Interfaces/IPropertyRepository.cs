@@ -4,6 +4,7 @@ namespace ProjetoAluguel.Application.Interfaces
 {
     public interface IPropertyRepository
     {
+        Task<List<Property>> GetAllAsync();
         Task<Property> GetByIdAsync(Guid id);
         Task<List<Property>> GetByLandlordIdAsync(Guid landlordId);
         Task<Property> CreateAsync(Property property);

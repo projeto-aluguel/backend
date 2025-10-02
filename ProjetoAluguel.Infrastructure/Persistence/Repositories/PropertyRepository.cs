@@ -2,6 +2,7 @@
 using ProjetoAluguel.Application.Interfaces;
 using ProjetoAluguel.Domain.Entities;
 using ProjetoAluguel.Infrastructure.Data;
+using System.Threading;
 
 namespace ProjetoAluguel.Infrastructure.Persistence.Repositories
 {
@@ -12,6 +13,12 @@ namespace ProjetoAluguel.Infrastructure.Persistence.Repositories
         public PropertyRepository(ApplicationDbContext context)
         {
             _context = context;
+        }
+
+        public async Task<List<Property>> GetAllAsync()
+        { 
+            return await _context.Properties
+                .ToListAsync();
         }
 
         public async Task<Property> GetByIdAsync(Guid id)

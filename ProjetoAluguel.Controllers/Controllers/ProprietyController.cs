@@ -49,5 +49,13 @@ namespace ProjetoAluguel.Controllers.Controllers
                 return NotFound();
             return Ok(property);
         }
+
+        [HttpGet("getAll")]
+        public async Task<IActionResult> GetAllProperties()
+        {
+            var query = new GetAllPropertiesQuery();
+            var result = await _mediator.Send(query);
+            return Ok(result);
+        }
     }
 }
