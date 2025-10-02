@@ -15,20 +15,20 @@ namespace ProjetoAluguel.Controllers.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateProperty([FromBody] CreatePropertyCommand command)
         { 
-            var PropertyId = await _mediator.Send(command);
-            return CreatedAtAction(nameof(PropertyId), new { id = PropertyId }, PropertyId);
+            var propertyId = await _mediator.Send(command);
+            return CreatedAtAction(nameof(GetProperty), new { id = propertyId }, propertyId);
         }
 
         [HttpGet("{id}")]
         public async Task<IActionResult> GetProperty(Guid id)
         {
             var query = new GetPropertyByIdQuery { Id = id };
-            var Property = await _mediator.Send(query);
+            var property = await _mediator.Send(query);
 
-            if (Property == null)
+            if (property == null)
                 return NotFound();
 
-            return Ok(Property);
+            return Ok(property);
         }
 
         [HttpGet("landlord/{landlordId}")]

@@ -13,6 +13,7 @@ namespace ProjetoAluguel.Infrastructure.Data
         // DbSets para as entidades
         public DbSet<User> Users { get; set; }
         public DbSet<Property> Properties { get; set; }
+        public DbSet<PropertyImages> PropertyImages { get; set; }
         public DbSet<Contract> Contracts { get; set; }
         public DbSet<Payment> Payments { get; set; }
         public DbSet<Contact> Contacts { get; set; }
@@ -42,6 +43,7 @@ namespace ProjetoAluguel.Infrastructure.Data
                 entity.Property(e => e.LandlordId).IsRequired();
                 entity.Property(e => e.CreatedAt).IsRequired();
                 entity.Property(e => e.UpdatedAt).IsRequired();
+                entity.Property(e => e.PropertyType).IsRequired();
 
                 // Relacionamento com User (Landlord)
                 entity.HasOne<User>()
@@ -53,7 +55,7 @@ namespace ProjetoAluguel.Infrastructure.Data
                 entity.OwnsOne(e => e.Address, address =>
                 {
                     address.Property(a => a.Street).IsRequired().HasMaxLength(200);
-                    address.Property(a => a.Number).IsRequired();
+                    address.Property(a => a.Number).IsRequired(false); // Nullable para permitir S/N
                     address.Property(a => a.District).IsRequired().HasMaxLength(100);
                     address.Property(a => a.City).IsRequired().HasMaxLength(100);
                     address.Property(a => a.State).IsRequired().HasMaxLength(2);
@@ -61,17 +63,11 @@ namespace ProjetoAluguel.Infrastructure.Data
                     address.Property(a => a.Complement).HasMaxLength(200);
                 });
 
-                // Configuração para ImagesUrl (List<string>)
-                entity.Property(e => e.ImagesUrl)
-                    .HasConversion(
-                        v => string.Join(',', v),
-                        v => v.Split(',', StringSplitOptions.RemoveEmptyEntries).ToList()
-                    )
-                    .Metadata.SetValueComparer(new Microsoft.EntityFrameworkCore.ChangeTracking.ValueComparer<List<string>>(
-                        (c1, c2) => c1.SequenceEqual(c2),
-                        c => c.Aggregate(0, (a, v) => HashCode.Combine(a, v.GetHashCode())),
-                        c => c.ToList()
-                    ));
+                // Relacionamento com PropertyImages
+                entity.HasMany(e => e.ImagesUrl)
+                    .WithOne()
+                    .HasForeignKey(pi => pi.PropertyId)
+                    .OnDelete(DeleteBehavior.Cascade);
             });
 
             // Configuração da entidade Contract
@@ -127,6 +123,19 @@ namespace ProjetoAluguel.Infrastructure.Data
                     .WithMany()
                     .HasForeignKey(e => e.TenantId)
                     .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            // Configuração da entidade PropertyImages
+            modelBuilder.Entity<PropertyImages>(entity =>
+            {
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.PropertyId).IsRequired();
+                entity.Property(e => e.ImageUrl).IsRequired().HasMaxLength(500);
+                entity.Property(e => e.CreatedAt).IsRequired();
+                entity.Property(e => e.UpdatedAt).IsRequired();
+
+                // Índice para melhor performance
+                entity.HasIndex(e => e.PropertyId);
             });
 
             // Configuração da entidade Contact

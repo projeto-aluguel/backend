@@ -123,12 +123,11 @@ namespace ProjetoAluguel.Infrastructure.Data.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("character varying(1000)");
 
-                    b.Property<string>("ImagesUrl")
-                        .IsRequired()
-                        .HasColumnType("text");
-
                     b.Property<Guid>("LandlordId")
                         .HasColumnType("uuid");
+
+                    b.Property<int>("PropertyType")
+                        .HasColumnType("integer");
 
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
@@ -138,6 +137,33 @@ namespace ProjetoAluguel.Infrastructure.Data.Migrations
                     b.HasIndex("LandlordId");
 
                     b.ToTable("Properties");
+                });
+
+            modelBuilder.Entity("ProjetoAluguel.Domain.Entities.PropertyImages", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ImageUrl")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<Guid>("PropertyId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PropertyId");
+
+                    b.ToTable("PropertyImages");
                 });
 
             modelBuilder.Entity("ProjetoAluguel.Domain.Entities.User", b =>
@@ -267,7 +293,7 @@ namespace ProjetoAluguel.Infrastructure.Data.Migrations
                             b1.Property<Guid>("Id")
                                 .HasColumnType("uuid");
 
-                            b1.Property<int>("Number")
+                            b1.Property<int?>("Number")
                                 .HasColumnType("integer");
 
                             b1.Property<string>("State")
@@ -300,6 +326,15 @@ namespace ProjetoAluguel.Infrastructure.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("ProjetoAluguel.Domain.Entities.PropertyImages", b =>
+                {
+                    b.HasOne("ProjetoAluguel.Domain.Entities.Property", null)
+                        .WithMany("ImagesUrl")
+                        .HasForeignKey("PropertyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("ProjetoAluguel.Domain.ValueObjects.Contact", b =>
                 {
                     b.HasOne("ProjetoAluguel.Domain.Entities.User", null)
@@ -307,6 +342,11 @@ namespace ProjetoAluguel.Infrastructure.Data.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("ProjetoAluguel.Domain.Entities.Property", b =>
+                {
+                    b.Navigation("ImagesUrl");
                 });
 
             modelBuilder.Entity("ProjetoAluguel.Domain.Entities.User", b =>
