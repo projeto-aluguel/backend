@@ -14,6 +14,9 @@ namespace ProjetoAluguel.Application.Validators.Property
             RuleFor(x => x.LandlordId)
                 .NotEmpty().WithMessage("ID do proprietário é obrigatório");
 
+            RuleFor(x => x.PropertyType)
+                .IsInEnum().WithMessage("Tipo de propriedade inválido");
+
             RuleFor(x => x.Address)
                 .NotNull().WithMessage("Endereço é obrigatório");
 
@@ -23,8 +26,7 @@ namespace ProjetoAluguel.Application.Validators.Property
                     .NotEmpty().WithMessage("Rua é obrigatória")
                     .MaximumLength(200).WithMessage("Rua deve ter no máximo 200 caracteres");
 
-                RuleFor(x => x.Address.Number)
-                    .NotEmpty().WithMessage("Número é obrigatório");
+                // Number agora é opcional (nullable) para permitir S/N
 
                 RuleFor(x => x.Address.District)
                     .NotEmpty().WithMessage("Bairro é obrigatório")
@@ -44,10 +46,18 @@ namespace ProjetoAluguel.Application.Validators.Property
                     .Must(BeValidZipCode).WithMessage("CEP inválido");
             });
 
-            RuleFor(x => x.ImagesUrl)
-                .NotNull().WithMessage("Lista de imagens não pode ser nula")
-                .Must(x => x == null || x.Count <= 20)
-                .WithMessage("Máximo de 20 imagens permitidas");
+            // ImagesUrl é opcional - pode ser nulo ou vazio
+            When(x => x.ImagesUrl != null && x.ImagesUrl.Any(), () =>
+            {
+                RuleFor(x => x.ImagesUrl)
+                    .Must(x => x.Count <= 20)
+                    .WithMessage("Máximo de 20 imagens permitidas");
+
+                RuleForEach(x => x.ImagesUrl)
+                    .NotEmpty().WithMessage("URL da imagem não pode ser vazia")
+                    .MaximumLength(500).WithMessage("URL da imagem deve ter no máximo 500 caracteres")
+                    .Must(BeValidUrl).WithMessage("URL da imagem inválida");
+            });
         }
 
         private bool BeValidZipCode(string zipCode)
@@ -57,6 +67,15 @@ namespace ProjetoAluguel.Application.Validators.Property
 
             var cleanZipCode = new string(zipCode.Where(char.IsDigit).ToArray());
             return cleanZipCode.Length == 8;
+        }
+
+        private bool BeValidUrl(string url)
+        {
+            if (string.IsNullOrWhiteSpace(url))
+                return false;
+
+            return Uri.TryCreate(url, UriKind.Absolute, out var uriResult)
+                && (uriResult.Scheme == Uri.UriSchemeHttp || uriResult.Scheme == Uri.UriSchemeHttps);
         }
     }
 }

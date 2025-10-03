@@ -34,6 +34,13 @@ namespace ProjetoAluguel.Infrastructure.Persistence.Repositories
                 .ToListAsync();
         }
 
+        public async Task<List<Contract>> GetActiveContractsByPropertyIdAsync(Guid propertyId)
+        {
+            return await _context.Contracts
+                .Where(c => c.PropertyId == propertyId && c.IsActive)
+                .ToListAsync();
+        }
+
         public async Task<Contract> CreateAsync(Contract contract)
         {
             _context.Contracts.Add(contract);

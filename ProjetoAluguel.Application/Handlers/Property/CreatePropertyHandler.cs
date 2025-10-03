@@ -2,16 +2,18 @@ using ProjetoAluguel.Application.Commands.Property;
 using ProjetoAluguel.Application.Common;
 using ProjetoAluguel.Application.Interfaces;
 using ProjetoAluguel.Domain.Entities;
+using ProjetoAluguel.Domain.Enums;
+using ProjetoAluguel.Domain.Exceptions;
 using ProjetoAluguel.Domain.ValueObjects;
 
 namespace ProjetoAluguel.Application.Handlers.Property
 {
-    public class CreatePropertyCommandHandler : ICommandHandler<CreatePropertyCommand, Guid>
+    public class CreatePropertyHandler : ICommandHandler<CreatePropertyCommand, Guid>
     {
         private readonly IPropertyRepository _propertyRepository;
         private readonly IUserRepository _userRepository;
 
-        public CreatePropertyCommandHandler(IPropertyRepository propertyRepository, IUserRepository userRepository)
+        public CreatePropertyHandler(IPropertyRepository propertyRepository, IUserRepository userRepository)
         {
             _propertyRepository = propertyRepository;
             _userRepository = userRepository;
@@ -20,10 +22,10 @@ namespace ProjetoAluguel.Application.Handlers.Property
         public async Task<Guid> Handle(CreatePropertyCommand request, CancellationToken cancellationToken)
         {
             var landlord = await _userRepository.GetByIdAsync(request.LandlordId, cancellationToken) 
-                ?? throw new Exception("Landlord not found");
+                ?? throw new EntityNotFoundException("Proprietário", request.LandlordId);
 
-            if (landlord.UserType != Domain.Enums.UserTypeEnum.Landlord)
-                throw new Exception("User is not a landlord");
+            if (landlord.UserType != UserTypeEnum.Landlord)
+                throw new DomainException("Usuário não é um proprietário. Apenas proprietários podem cadastrar imóveis.");
 
             Address address = new Address
             {

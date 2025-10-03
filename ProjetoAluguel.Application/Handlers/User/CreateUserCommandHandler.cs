@@ -1,6 +1,8 @@
+using Microsoft.Extensions.Logging;
 using ProjetoAluguel.Application.Common;
 using ProjetoAluguel.Application.Interfaces;
 using ProjetoAluguel.Domain.Entities;
+using ProjetoAluguel.Domain.Exceptions;
 using ProjetoAluguel.Domain.ValueObjects;
 
 namespace ProjetoAluguel.Application.Commands.User
@@ -8,20 +10,31 @@ namespace ProjetoAluguel.Application.Commands.User
     public class CreateUserCommandHandler : ICommandHandler<CreateUserCommand, Guid>
     {
         private readonly IUserRepository _userRepository;
+        private readonly ILogger<CreateUserCommandHandler> _logger;
 
-        public CreateUserCommandHandler(IUserRepository userRepository)
+        public CreateUserCommandHandler(
+            IUserRepository userRepository,
+            ILogger<CreateUserCommandHandler> logger)
         {
             _userRepository = userRepository;
+            _logger = logger;
         }
 
         public async Task<Guid> Handle(CreateUserCommand request, CancellationToken cancellationToken)
         {
-            var documentExists = await _userRepository.ExistsByDocumentAsync(
-                request.Document, 
-                cancellationToken);
+            using (_logger.BeginScope("Document: {Document}, UserType: {UserType}", request.Document, request.UserType))
+            {
+                _logger.LogInformation("Criando novo usuário");
 
-            if (documentExists)
-                throw new Domain.Exceptions.DuplicateDocumentException(request.Document);
+                var documentExists = await _userRepository.ExistsByDocumentAsync(
+                    request.Document, 
+                    cancellationToken);
+
+                if (documentExists)
+                {
+                    _logger.LogWarning("Documento já cadastrado");
+                    throw new DuplicateDocumentException(request.Document);
+                }
 
             var user = new Domain.Entities.User
             {
@@ -51,9 +64,13 @@ namespace ProjetoAluguel.Application.Commands.User
                 }
             }
 
-            var createdUser = await _userRepository.CreateAsync(user, cancellationToken);
-            
-            return createdUser.Id;
+                var createdUser = await _userRepository.CreateAsync(user, cancellationToken);
+                
+                _logger.LogInformation("Usuário criado com sucesso. ID: {UserId}, Contatos: {ContactCount}", 
+                    createdUser.Id, user.Contacts.Count);
+                
+                return createdUser.Id;
+            }
         }
     }
 }

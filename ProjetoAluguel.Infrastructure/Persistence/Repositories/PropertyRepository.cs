@@ -18,18 +18,21 @@ namespace ProjetoAluguel.Infrastructure.Persistence.Repositories
         public async Task<List<Property>> GetAllAsync()
         { 
             return await _context.Properties
+                .Include(p => p.ImagesUrl) // Inclui as imagens
                 .ToListAsync();
         }
 
         public async Task<Property> GetByIdAsync(Guid id)
         {
             return await _context.Properties
+                .Include(p => p.ImagesUrl) // Inclui as imagens
                 .FirstOrDefaultAsync(p => p.Id == id);
         }
 
         public async Task<List<Property>> GetByLandlordIdAsync(Guid landlordId)
         {
             return await _context.Properties
+                .Include(p => p.ImagesUrl) // Inclui as imagens
                 .Where(p => p.LandlordId == landlordId)
                 .ToListAsync();
         }

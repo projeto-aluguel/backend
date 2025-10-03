@@ -7,6 +7,7 @@ namespace ProjetoAluguel.Application.Interfaces
         Task<Contract> GetByIdAsync(Guid id);
         Task<List<Contract>> GetActiveByTenantIdAsync(Guid tenantId);
         Task<List<Contract>> GetByPropertyIdAsync(Guid propertyId);
+        Task<List<Contract>> GetActiveContractsByPropertyIdAsync(Guid propertyId);
         Task<Contract> CreateAsync(Contract contract);
         Task<Contract> UpdateAsync(Contract contract);
         Task<bool> DeleteAsync(Guid id);

@@ -1,6 +1,8 @@
+using Microsoft.Extensions.Logging;
 using ProjetoAluguel.Application.Commands.User;
 using ProjetoAluguel.Application.Common;
 using ProjetoAluguel.Application.Interfaces;
+using ProjetoAluguel.Domain.Exceptions;
 using ProjetoAluguel.Domain.ValueObjects;
 
 namespace ProjetoAluguel.Application.Handlers.User
@@ -10,27 +12,34 @@ namespace ProjetoAluguel.Application.Handlers.User
         private readonly IUserRepository _userRepository;
         private readonly IContactRepository _contactRepository;
         private readonly IUnitOfWork _unitOfWork;
+        private readonly ILogger<UpdateUserCommandHandler> _logger;
 
         public UpdateUserCommandHandler(
             IUserRepository userRepository,
             IContactRepository contactRepository,
-            IUnitOfWork unitOfWork)
+            IUnitOfWork unitOfWork,
+            ILogger<UpdateUserCommandHandler> logger)
         {
             _userRepository = userRepository;
             _contactRepository = contactRepository;
             _unitOfWork = unitOfWork;
+            _logger = logger;
         }
 
         public async Task<bool> Handle(UpdateUserCommand request, CancellationToken cancellationToken)
         {
-            // Usar transação explícita para garantir atomicidade
-            await _unitOfWork.BeginTransactionAsync();
-            
-            try
+            using (_logger.BeginScope("UserId: {UserId}", request.Id))
             {
-                // 1. Buscar User
-                var user = await _userRepository.GetByIdAsync(request.Id, cancellationToken) 
-                    ?? throw new Domain.Exceptions.EntityNotFoundException("User", request.Id);
+                _logger.LogInformation("Iniciando atualização de usuário");
+
+                // Usar transação explícita para garantir atomicidade
+                await _unitOfWork.BeginTransactionAsync();
+                
+                try
+                {
+                    // 1. Buscar User
+                    var user = await _userRepository.GetByIdAsync(request.Id, cancellationToken) 
+                        ?? throw new EntityNotFoundException("Usuário", request.Id);
 
                 // 2. Atualizar dados básicos do User
                 user.Name = request.Name;
@@ -67,16 +76,21 @@ namespace ProjetoAluguel.Application.Handlers.User
                 // 5. Atualizar User
                 await _userRepository.UpdateAsync(user, cancellationToken);
 
-                // 6. Commit da transação
-                await _unitOfWork.CommitTransactionAsync();
-                
-                return true;
-            }
-            catch
-            {
-                // Rollback em caso de erro
-                await _unitOfWork.RollbackTransactionAsync();
-                throw;
+                    // 6. Commit da transação
+                    await _unitOfWork.CommitTransactionAsync();
+                    
+                    _logger.LogInformation("Usuário atualizado com sucesso. Novos contatos: {ContactCount}", 
+                        request.Contacts?.Count ?? 0);
+                    
+                    return true;
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Erro ao atualizar usuário. Realizando rollback");
+                    // Rollback em caso de erro
+                    await _unitOfWork.RollbackTransactionAsync();
+                    throw;
+                }
             }
         }
     }
