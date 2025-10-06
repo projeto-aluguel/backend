@@ -7,14 +7,14 @@ using ProjetoAluguel.Domain.ValueObjects;
 
 namespace ProjetoAluguel.Application.Commands.User
 {
-    public class CreateUserCommandHandler : ICommandHandler<CreateUserCommand, Guid>
+    public class CreateUserHandler : ICommandHandler<CreateUserCommand, Guid>
     {
         private readonly IUserRepository _userRepository;
-        private readonly ILogger<CreateUserCommandHandler> _logger;
+        private readonly ILogger<CreateUserHandler> _logger;
 
-        public CreateUserCommandHandler(
+        public CreateUserHandler(
             IUserRepository userRepository,
-            ILogger<CreateUserCommandHandler> logger)
+            ILogger<CreateUserHandler> logger)
         {
             _userRepository = userRepository;
             _logger = logger;

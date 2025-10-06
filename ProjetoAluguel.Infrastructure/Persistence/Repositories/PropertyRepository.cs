@@ -47,9 +47,59 @@ namespace ProjetoAluguel.Infrastructure.Persistence.Repositories
         public async Task<Property> UpdateAsync(Property property)
         {
             property.UpdatedAt = DateTime.UtcNow;
-            _context.Properties.Update(property);
+            
+            // Usar uma abordagem mais específica para evitar problemas de concorrência
+            var existingProperty = await _context.Properties
+                .Include(p => p.ImagesUrl)
+                .FirstOrDefaultAsync(p => p.Id == property.Id);
+
+            if (existingProperty == null)
+                throw new InvalidOperationException("Property não encontrada para atualização");
+
+            // Atualizar apenas os campos que mudaram
+            existingProperty.Description = property.Description;
+            existingProperty.LandlordId = property.LandlordId;
+            existingProperty.PropertyType = property.PropertyType;
+            existingProperty.UpdatedAt = property.UpdatedAt;
+
+            // Atualizar o Address se existir
+            if (property.Address != null)
+            {
+                if (existingProperty.Address == null)
+                {
+                    existingProperty.Address = property.Address;
+                }
+                else
+                {
+                    existingProperty.Address.Street = property.Address.Street;
+                    existingProperty.Address.City = property.Address.City;
+                    existingProperty.Address.State = property.Address.State;
+                    existingProperty.Address.ZipCode = property.Address.ZipCode;
+                    existingProperty.Address.Number = property.Address.Number;
+                    existingProperty.Address.District = property.Address.District;
+                    existingProperty.Address.Complement = property.Address.Complement;
+                    existingProperty.Address.UpdatedAt = property.Address.UpdatedAt;
+                }
+            }
+
+            // Atualizar imagens se necessário
+            if (property.ImagesUrl != null && property.ImagesUrl.Any())
+            {
+                // Remover imagens existentes
+                if (existingProperty.ImagesUrl != null && existingProperty.ImagesUrl.Any())
+                {
+                    _context.PropertyImages.RemoveRange(existingProperty.ImagesUrl);
+                }
+                
+                // Adicionar novas imagens diretamente ao contexto
+                foreach (var image in property.ImagesUrl)
+                {
+                    _context.PropertyImages.Add(image);
+                }
+            }
+
             await _context.SaveChangesAsync();
-            return property;
+            return existingProperty;
         }
 
         public async Task<bool> DeleteAsync(Guid id)
@@ -61,6 +111,11 @@ namespace ProjetoAluguel.Infrastructure.Persistence.Repositories
             _context.Properties.Remove(property);
             await _context.SaveChangesAsync();
             return true;
+        }
+
+        public void RemoveImage(PropertyImages image)
+        {
+            _context.PropertyImages.Remove(image);
         }
     }
 }

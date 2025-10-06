@@ -10,5 +10,6 @@ namespace ProjetoAluguel.Application.Interfaces
         Task<Property> CreateAsync(Property property);
         Task<Property> UpdateAsync(Property property);
         Task<bool> DeleteAsync(Guid id);
+        void RemoveImage(PropertyImages image);
     }
 }

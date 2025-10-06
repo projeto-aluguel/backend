@@ -7,18 +7,18 @@ using ProjetoAluguel.Domain.ValueObjects;
 
 namespace ProjetoAluguel.Application.Handlers.User
 {
-    public class UpdateUserCommandHandler : ICommandHandler<UpdateUserCommand, bool>
+    public class UpdateUserHandler : ICommandHandler<UpdateUserCommand, bool>
     {
         private readonly IUserRepository _userRepository;
         private readonly IContactRepository _contactRepository;
         private readonly IUnitOfWork _unitOfWork;
-        private readonly ILogger<UpdateUserCommandHandler> _logger;
+        private readonly ILogger<UpdateUserHandler> _logger;
 
-        public UpdateUserCommandHandler(
+        public UpdateUserHandler(
             IUserRepository userRepository,
             IContactRepository contactRepository,
             IUnitOfWork unitOfWork,
-            ILogger<UpdateUserCommandHandler> logger)
+            ILogger<UpdateUserHandler> logger)
         {
             _userRepository = userRepository;
             _contactRepository = contactRepository;

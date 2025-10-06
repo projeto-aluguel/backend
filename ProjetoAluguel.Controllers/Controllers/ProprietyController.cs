@@ -57,5 +57,14 @@ namespace ProjetoAluguel.Controllers.Controllers
             var result = await _mediator.Send(query);
             return Ok(result);
         }
+
+        [HttpPut("update")]
+        public async Task<IActionResult> UpdateProperty([FromBody] UpdatePropertyCommand command)
+        {
+            var result = await _mediator.Send(command);
+            if (!result)
+                return BadRequest(new { error = "Falha ao atualizar o imóvel." });
+            return NoContent();
+        }
     }
 }

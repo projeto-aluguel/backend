@@ -67,7 +67,7 @@ namespace ProjetoAluguel.Controllers.Controllers
         {
             var result = await _mediator.Send(user);
             if (!result)
-                return NotFound();
+                return BadRequest(new { error = "Falha ao atualizar o usuário." });
             return NoContent();
         }
     }
