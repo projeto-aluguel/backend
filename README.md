@@ -26,6 +26,7 @@ O **ProjetoAluguel** é uma solução robusta e escalável para gerenciar alugu�
 - 🏢 **Gestão de Imóveis** - Cadastro e controle de propriedades
 - 📝 **Gestão de Contratos** - Contratos de aluguel com versionamento
 - 💰 **Gestão de Pagamentos** - Controle de pagamentos e inadimplência
+- 📍 **Gestão de Endereços** - Endereços como entidades separadas para reutilização
 
 ### Características Principais
 
@@ -83,7 +84,7 @@ O projeto segue os princípios de **Clean Architecture** e **CQRS**, organizado 
 
 ```
 ┌──────────┐         ┌──────────┐         ┌────────────┐
-│ Cliente  │ ──────> │   API    │ ──────> │  MediatR   │
+│ Cliente  │ ──────> │   API    │ ──────> │  LiteBus   │
 └──────────┘         └──────────┘         └────────────┘
                                                   │
                          ┌────────────────────────┴────────────────────────┐
@@ -113,7 +114,7 @@ O projeto segue os princípios de **Clean Architecture** e **CQRS**, organizado 
 - **ASP.NET Core** - Web API
 - **Entity Framework Core 8.0** - ORM
 - **PostgreSQL** - Banco de dados
-- **MediatR** - Implementação de CQRS
+- **LiteBus** - Implementação de CQRS
 - **FluentValidation** - Validação de dados
 - **Swashbuckle** - Documentação Swagger/OpenAPI
 
@@ -132,11 +133,12 @@ ProjetoAluguel/
 ├── 📁 ProjetoAluguel.Domain/              # Camada de Domínio
 │   ├── Entities/                          # Entidades do domínio
 │   │   ├── User.cs
+│   │   ├── Address.cs                     # Entidade separada
 │   │   ├── Property.cs
 │   │   ├── Contract.cs
 │   │   └── Payment.cs
 │   ├── ValueObjects/                      # Objetos de valor
-│   │   ├── Address.cs
+│   │   ├── Document.cs
 │   │   └── Contact.cs
 │   ├── Enums/                             # Enumerações
 │   │   ├── UserTypeEnum.cs
@@ -163,6 +165,9 @@ ProjetoAluguel/
 │   │   └── ApplicationDbContext.cs
 │   ├── Persistence/                       # Implementações de repositórios
 │   │   ├── Repositories/
+│   │   │   ├── AddressRepository.cs       # Repositório de endereços
+│   │   │   ├── UserRepository.cs
+│   │   │   └── PropertyRepository.cs
 │   │   └── UnitOfWork.cs
 │   ├── Services/                          # Serviços de infraestrutura
 │   │   ├── EmailService.cs
@@ -336,9 +341,9 @@ export Email__SmtpPassword="sua_senha"
 
 ## 🎯 Padrões e Práticas
 
-### CQRS
+### CQRS com LiteBus
 
-O projeto separa completamente operações de leitura (Queries) e escrita (Commands):
+O projeto separa completamente operações de leitura (Queries) e escrita (Commands) usando **LiteBus**:
 
 **Command (Escrita)**
 ```csharp
@@ -393,7 +398,51 @@ A injeção de dependência é configurada de forma centralizada:
 
 ```csharp
 // Program.cs
-builder.Services.ConfigureServices(builder.Configuration);
+builder.Services.AddInfrastructureServices(builder.Configuration);
+builder.Services.AddApplicationServices(builder.Configuration);
+```
+
+### Modelo de Dados - Address como Entidade
+
+O projeto utiliza **Address** como uma entidade separada no banco de dados, permitindo:
+
+- ✅ **Reutilização** - Um endereço pode ser referenciado por múltiplas entidades
+- ✅ **Normalização** - Evita duplicação de dados de endereço
+- ✅ **Rastreabilidade** - Histórico de alterações independente
+- ✅ **Relacionamentos** - `User` e `Property` referenciam `Address` via `AddressId`
+
+**Estrutura:**
+```csharp
+// Address é uma entidade separada
+public class Address
+{
+    public Guid Id { get; set; }
+    public string Street { get; set; }
+    public int? Number { get; set; }
+    public string District { get; set; }
+    public string City { get; set; }
+    public string State { get; set; }
+    public string ZipCode { get; set; }
+    public string Complement { get; set; }
+    public DateTime CreatedAt { get; set; }
+    public DateTime UpdatedAt { get; set; }
+}
+
+// User referencia Address
+public class User
+{
+    public Guid Id { get; set; }
+    public Guid? AddressId { get; set; } // Opcional para Landlords
+    // ... outras propriedades
+}
+
+// Property referencia Address
+public class Property
+{
+    public Guid Id { get; set; }
+    public Guid AddressId { get; set; } // Obrigatório
+    // ... outras propriedades
+}
 ```
 
 ## 📚 Documentação das Camadas
@@ -429,6 +478,7 @@ dotnet test /p:CollectCoverage=true
 - ✅ Queries otimizadas com EF Core
 - ✅ Compressão de resposta
 - ✅ Async/Await em todas as operações I/O
+- ✅ Índices no banco de dados para melhor performance
 
 ## 🤝 Contribuindo
 
@@ -458,6 +508,7 @@ Este projeto está sob a licença MIT. Veja o arquivo [LICENSE](LICENSE) para ma
 - Comunidade .NET
 - Clean Architecture by Robert C. Martin
 - Domain-Driven Design by Eric Evans
+- LiteBus - Implementação CQRS moderna e performática
 
 ---
 
